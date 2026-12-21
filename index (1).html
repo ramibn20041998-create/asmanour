@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asmanour ❤️</title>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;font-family:'Cairo',sans-serif;color:#fff;text-align:center;
+    background:linear-gradient(160deg,#2b0a2e,#6a1b4d 50%,#c2185b);overflow:hidden}
+  .heart{position:fixed;bottom:-40px;font-size:24px;opacity:.6;animation:rise linear infinite;pointer-events:none}
+  @keyframes rise{to{transform:translateY(-110vh) rotate(25deg);opacity:0}}
+  #join{position:relative;z-index:2;padding:60px 20px;max-width:420px;margin:0 auto}
+  .logo{font-family:'Great Vibes',cursive;font-size:64px;margin:0;text-shadow:0 0 20px #ff80ab;
+    animation:glow 2.5s ease-in-out infinite alternate}
+  @keyframes glow{from{text-shadow:0 0 10px #ff80ab}to{text-shadow:0 0 30px #ff4081}}
+  .sub{opacity:.85;margin:10px 0 30px}
+  .card{background:rgba(255,255,255,.12);backdrop-filter:blur(8px);border-radius:20px;padding:25px;
+    border:1px solid rgba(255,255,255,.25)}
+  input[type=text],#room{width:100%;font-size:18px;padding:14px;border-radius:30px;border:0;text-align:center;
+    direction:ltr;background:#fff;color:#4a0d2e;outline:none}
+  button{font-family:inherit;font-size:18px;padding:12px 28px;border-radius:30px;border:0;
+    background:linear-gradient(135deg,#ff4081,#f50057);color:#fff;cursor:pointer;margin:8px;
+    box-shadow:0 4px 15px rgba(245,0,87,.5)}
+  #enter{margin-top:15px;width:100%}
+  .hint{font-size:13px;opacity:.8;margin-top:12px}
+  #call{display:none;position:fixed;inset:0;z-index:3;background:#000}
+  #status{z-index:4;position:absolute;top:0;width:100%;padding:15px;font-size:18px;
+    background:linear-gradient(#000a,transparent)}
+  #net{position:absolute;top:48px;width:100%;font-size:14px;text-shadow:0 1px 4px #000;z-index:4}
+  #bar{position:absolute;bottom:18px;width:100%;z-index:6}
+  #bar button{width:44px;height:44px;padding:0;margin:2px;border-radius:50%;font-size:18px;
+    background:rgba(255,255,255,.2);box-shadow:none;backdrop-filter:blur(6px)}
+  #bar button.on{background:#ff4081}
+  #bar .end{background:#e53935}
+  #chatBtn{position:relative}
+  #badge{position:absolute;top:-4px;right:-4px;background:#ffeb3b;color:#000;border-radius:50%;
+    width:18px;height:18px;font-size:12px;line-height:18px;display:none}
+
+  video{background:#000}
+  video.big{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+  video.small{position:absolute;width:30%;max-width:160px;aspect-ratio:3/4;object-fit:cover;
+    border-radius:16px;border:2px solid #ff80ab;box-shadow:0 0 15px #ff4081;z-index:3;
+    touch-action:none;cursor:grab;user-select:none}
+  video.mirror{transform:scaleX(-1)}
+  #src{position:fixed;width:2px;height:2px;opacity:0;pointer-events:none;left:0;top:0}
+
+  .panel{display:none;position:absolute;right:8px;left:8px;bottom:86px;z-index:5;
+    background:rgba(43,10,46,.93);backdrop-filter:blur(10px);border-radius:20px;
+    flex-direction:column;border:1px solid #ff80ab;text-align:start}
+  .panel.open{display:flex}
+  .phead{padding:10px 15px;display:flex;justify-content:space-between;align-items:center;font-weight:700}
+  .phead span{cursor:pointer;font-size:20px}
+  #chat{height:48%}
+  #msgs{flex:1;overflow-y:auto;padding:5px 12px;display:flex;flex-direction:column;gap:6px}
+  .m{max-width:78%;padding:8px 14px;border-radius:18px;word-break:break-word;white-space:pre-wrap}
+  .me{align-self:flex-start;background:linear-gradient(135deg,#ff4081,#f50057)}
+  .you{align-self:flex-end;background:rgba(255,255,255,.2)}
+  #chatForm{display:flex;gap:6px;padding:10px}
+  #txt{flex:1;direction:rtl;text-align:start;padding:11px 16px;font-size:16px;border-radius:30px;
+    border:0;outline:none;background:#fff;color:#4a0d2e}
+  #chatForm button{margin:0;padding:0 20px}
+
+  #fpanel{max-height:55%;overflow-y:auto}
+  .glabel{padding:4px 15px 0;font-size:13px;opacity:.8}
+  .row{display:flex;overflow-x:auto;padding:2px 10px 6px;gap:2px}
+  .chip{flex:none;font-size:14px;padding:8px 14px;margin:3px;border-radius:20px;
+    background:rgba(255,255,255,.18);box-shadow:none}
+  .chip.act{background:linear-gradient(135deg,#ff4081,#f50057)}
+  #intRow{padding:6px 15px 4px;font-size:14px}
+  #intRow input{width:100%;accent-color:#ff4081}
+  .fnote{font-size:12px;opacity:.7;padding:0 15px 10px}
+</style>
+</head>
+<body>
+<div id="hearts"></div>
+
+<div id="join">
+  <h1 class="logo">Asmanour ❤️</h1>
+  <p class="sub">مكانُنا الصغير... حيث نلتقي مهما بعدت المسافات</p>
+  <div class="card">
+    <p>اكتبا نفس الكود السري</p>
+    <input id="room" value="Asmanour-" autocomplete="off">
+    <p class="hint">أضف بعد الاسم كلمة سرية لا يعرفها غيركما<br>مثال: Asmanour-rose7392</p>
+    <button id="enter" onclick="start()">ادخل إلى عالمنا 💕</button>
+  </div>
+</div>
+
+<div id="call">
+  <div id="net"></div>
+  <div id="status">بانتظار حبيبي... 💭</div>
+  <video id="remote" autoplay playsinline></video>
+  <video id="local" autoplay playsinline muted></video>
+  <video id="src" autoplay playsinline muted></video>
+
+  <div id="bar">
+    <button onclick="toggle('audio',this)" title="الميكروفون">🎤</button>
+    <button onclick="toggle('video',this)" title="الكاميرا">📷</button>
+    <button id="flipBtn" onclick="flipCamera()" title="قلب الكاميرا">🔄</button>
+    <button id="fBtn" onclick="togglePanel('filters')" title="الفلاتر">🎨</button>
+    <button id="audioBtn" onclick="toggleAudioOnly(this)" title="صوت فقط">🎧</button>
+    <button id="chatBtn" onclick="togglePanel('chat')" title="الرسائل">💬<b id="badge"></b></button>
+    <button class="end" onclick="location.reload()" title="إنهاء">✖</button>
+  </div>
+
+  <div id="chat" class="panel">
+    <div class="phead">💌 رسائلنا <span onclick="togglePanel('chat')">⌄</span></div>
+    <div id="msgs"></div>
+    <form id="chatForm" onsubmit="sendMsg(event)">
+      <input id="txt" placeholder="اكتب رسالة لحبيبي..." autocomplete="off" maxlength="500">
+      <button>💕</button>
+    </form>
+  </div>
+
+  <div id="fpanel" class="panel">
+    <div class="phead">🎨 الفلاتر <span onclick="togglePanel('filters')">⌄</span></div>
+    <div id="chips"></div>
+    <div id="intRow">القوة: <input id="int" type="range" min="0" max="100" value="100"></div>
+    <div class="fnote">الفلتر الذي تختاره يظهر لحبيبتك أيضاً، وكل واحد يختار فلتره بنفسه 💕</div>
+  </div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const socket = io();
+let pc, stream, camStream, camTrack, audioTrack, facing = 'user', camOn = true, flipping = false;
+let config = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
+const $ = (id) => document.getElementById(id);
+
+// قلوب متطايرة
+for (let i = 0; i < 18; i++) {
+  const h = document.createElement('div');
+  h.className = 'heart';
+  h.textContent = ['❤️','💖','💕','💗'][i % 4];
+  h.style.left = Math.random() * 100 + 'vw';
+  h.style.fontSize = 16 + Math.random() * 24 + 'px';
+  h.style.animationDuration = 8 + Math.random() * 10 + 's';
+  h.style.animationDelay = Math.random() * 8 + 's';
+  $('hearts').appendChild(h);
+}
+
+const videoConstraints = (extra) => Object.assign(
+  { width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 24, max: 30 } }, extra || {});
+
+async function start() {
+  const room = $('room').value.trim();
+  if (room.length < 12) { alert('اكتب كلمة سرية بعد Asmanour- ليكون الكود آمناً'); return; }
+  try {
+    camStream = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+      video: videoConstraints({ facingMode: 'user' })
+    });
+  } catch (e) { alert('اسمح بالكاميرا والميكروفون'); return; }
+  camTrack = camStream.getVideoTracks()[0];
+  audioTrack = camStream.getAudioTracks()[0];
+  stream = new MediaStream([audioTrack, camTrack]);
+  await attachCam();
+  try {
+    const r = await fetch('/ice');
+    config = { iceServers: await r.json() };
+  } catch (e) {}
+  $('local').srcObject = stream;
+  $('join').style.display = 'none';
+  $('hearts').style.display = 'none';
+  $('call').style.display = 'block';
+  initLayout();
+  initFilters();
+  socket.emit('join', room);
+}
+
+async function attachCam() {
+  $('src').srcObject = new MediaStream([camTrack]);
+  try { await $('src').play(); } catch (e) {}
+}
+
+// ===== قلب الكاميرا =====
+async function flipCamera() {
+  if (flipping) return;
+  flipping = true;
+  const next = facing === 'user' ? 'environment' : 'user';
+  camTrack.stop();
+  let nt, failed = false;
+  try {
+    const s = await navigator.mediaDevices.getUserMedia({ video: videoConstraints({ facingMode: { exact: next } }) });
+    nt = s.getVideoTracks()[0];
+    facing = next;
+  } catch (e) {
+    failed = true;
+    try {
+      const s = await navigator.mediaDevices.getUserMedia({ video: videoConstraints({ facingMode: facing }) });
+      nt = s.getVideoTracks()[0];
+    } catch (e2) { alert('تعذر تشغيل الكاميرا'); flipping = false; return; }
+  }
+  camTrack = nt;
+  await attachCam();
+  syncOutput();
+  applyLayout();
+  flipping = false;
+  if (failed) alert('لا توجد كاميرا أخرى في هذا الجهاز');
+}
+
+// ===== الفلاتر (WebGL) =====
+const KEYS = ['smooth','bright','contrast','sat','temp','gamma','vig','bw','sepia','glow','tintA'];
+const NEUTRAL = { smooth:0, bright:0, contrast:1, sat:1, temp:0, gamma:1, vig:0, bw:0, sepia:0, glow:0, tintA:0, tintC:[1,1,1] };
+const GROUPS = [
+  { title: '', items: [{ id:'none', name:'الأصلي', p:{} }] },
+  { title: '✨ تجميل', items: [
+    { id:'soft',  name:'بشرة ناعمة',   p:{ smooth:.75, bright:.02 } },
+    { id:'glam',  name:'إطلالة مكياج', p:{ smooth:.6, sat:1.18, contrast:1.06, tintA:.07, tintC:[.95,.3,.4], glow:.3, bright:.02 } },
+    { id:'rosy',  name:'وجنات وردية',  p:{ smooth:.45, tintA:.10, tintC:[1,.5,.55], temp:.2, sat:1.1 } },
+    { id:'peach', name:'خوخي',         p:{ smooth:.5, tintA:.09, tintC:[1,.7,.55], temp:.3, bright:.02 } },
+    { id:'glow',  name:'توهج',         p:{ smooth:.5, glow:.9, bright:.04 } },
+    { id:'dream', name:'حالم',         p:{ smooth:.5, glow:.7, tintA:.10, tintC:[.85,.6,1] } }
+  ]},
+  { title: '💡 الإضاءة', items: [
+    { id:'bright', name:'إضاءة ساطعة', p:{ bright:.08, gamma:.85, contrast:1.05 } },
+    { id:'night',  name:'ضوء خافت',    p:{ gamma:.62, bright:.03, smooth:.3, contrast:1.1 } },
+    { id:'softl',  name:'ضوء ناعم',    p:{ contrast:.92, bright:.04, glow:.4, smooth:.3 } },
+    { id:'studio', name:'استوديو',     p:{ contrast:1.15, bright:.03, vig:.4, sat:1.05 } },
+    { id:'golden', name:'ساعة ذهبية',  p:{ temp:1, tintA:.08, tintC:[1,.75,.4], glow:.3, gamma:.95 } }
+  ]},
+  { title: '🎞️ ألوان', items: [
+    { id:'warm',  name:'دافئ',   p:{ temp:.8 } },
+    { id:'cool',  name:'بارد',   p:{ temp:-.8, sat:1.05 } },
+    { id:'vint',  name:'قديم',   p:{ sepia:.5, vig:.5, contrast:1.05, sat:.85 } },
+    { id:'bw',    name:'أبيض وأسود', p:{ bw:1, contrast:1.1 } }
+  ]}
+];
+const ALL = {};
+GROUPS.forEach((g) => g.items.forEach((i) => ALL[i.id] = i));
+
+let gl, glc, tex, U = {}, canvasTrack, glOK = false;
+let filterId = 'none', k = 1, looping = false, last = 0;
+
+function initGL() {
+  try {
+    glc = document.createElement('canvas');
+    glc.width = 640; glc.height = 480;
+    gl = glc.getContext('webgl', { premultipliedAlpha: false, preserveDrawingBuffer: true });
+    if (!gl || !glc.captureStream) return false;
+    const vsrc = 'attribute vec2 p;varying vec2 uv;void main(){uv=p*0.5+0.5;gl_Position=vec4(p,0.0,1.0);}';
+    const fsrc = `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+varying vec2 uv; uniform sampler2D tex; uniform vec2 px;
+uniform float u_smooth,u_bright,u_contrast,u_sat,u_temp,u_gamma,u_vig,u_bw,u_sepia,u_glow,u_tintA;
+uniform vec3 u_tintC;
+void main(){
+  vec3 c = texture2D(tex, uv).rgb;
+  if (u_smooth > 0.001) {
+    vec3 sum = c; float w = 1.0;
+    for (int r = 1; r <= 2; r++) {
+      float rad = float(r) * 2.2;
+      for (int i = 0; i < 8; i++) {
+        float a = float(i) * 0.785398;
+        vec3 s = texture2D(tex, uv + vec2(cos(a), sin(a)) * rad * px).rgb;
+        vec3 d = s - c;
+        float wt = exp(-dot(d, d) * 60.0);
+        sum += s * wt; w += wt;
+      }
+    }
+    c = mix(c, sum / w, u_smooth);
+  }
+  c = 1.0 - (1.0 - c) * (1.0 - c * u_glow * 0.35);
+  c += u_bright;
+  c = (c - 0.5) * u_contrast + 0.5;
+  float l = dot(c, vec3(0.299, 0.587, 0.114));
+  c = mix(vec3(l), c, u_sat);
+  c.r += u_temp * 0.08; c.b -= u_temp * 0.08;
+  c = mix(c, u_tintC, u_tintA);
+  c = pow(clamp(c, 0.0, 1.0), vec3(u_gamma));
+  l = dot(c, vec3(0.299, 0.587, 0.114));
+  c = mix(c, vec3(l), u_bw);
+  vec3 sp = vec3(dot(c, vec3(0.393, 0.769, 0.189)), dot(c, vec3(0.349, 0.686, 0.168)), dot(c, vec3(0.272, 0.534, 0.131)));
+  c = mix(c, sp, u_sepia);
+  float v = distance(uv, vec2(0.5));
+  c *= 1.0 - u_vig * v * v * 2.0;
+  gl_FragColor = vec4(clamp(c, 0.0, 1.0), 1.0);
+}`;
+    const sh = (type, src) => {
+      const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+      return s;
+    };
+    const prog = gl.createProgram();
+    gl.attachShader(prog, sh(gl.VERTEX_SHADER, vsrc));
+    gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, fsrc));
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error('link');
+    gl.useProgram(prog);
+    ['tex','px','u_tintC'].concat(KEYS.map((x) => 'u_' + x)).forEach((n) => U[n] = gl.getUniformLocation(prog, n));
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(prog, 'p');
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.uniform1i(U.tex, 0);
+    canvasTrack = glc.captureStream(24).getVideoTracks()[0];
+    return true;
+  } catch (e) { console.warn('WebGL filters off', e); return false; }
+}
+
+function curParams() {
+  const P = ALL[filterId].p, out = {};
+  KEYS.forEach((key) => {
+    const target = P[key] !== undefined ? P[key] : NEUTRAL[key];
+    out[key] = NEUTRAL[key] + (target - NEUTRAL[key]) * k;
+  });
+  out.tintC = P.tintC || NEUTRAL.tintC;
+  return out;
+}
+
+function render() {
+  const v = $('src');
+  if (v.readyState < 2 || !v.videoWidth) return;
+  if (glc.width !== v.videoWidth || glc.height !== v.videoHeight) {
+    glc.width = v.videoWidth; glc.height = v.videoHeight;
+    gl.viewport(0, 0, glc.width, glc.height);
+  }
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, v);
+  gl.uniform2f(U.px, 1 / glc.width, 1 / glc.height);
+  const P = curParams();
+  KEYS.forEach((key) => gl.uniform1f(U['u_' + key], P[key]));
+  gl.uniform3f(U.u_tintC, P.tintC[0], P.tintC[1], P.tintC[2]);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+}
+
+function loop(t) {
+  if (filterId === 'none') { looping = false; return; }
+  requestAnimationFrame(loop);
+  if (t - last < 30) return;
+  last = t;
+  render();
+}
+
+// يختار المسار المرسل: الكاميرا مباشرة (بدون فلتر) أو مخرجات الفلتر
+function syncOutput() {
+  const want = (filterId === 'none' || !glOK) ? camTrack : canvasTrack;
+  const old = stream.getVideoTracks()[0];
+  want.enabled = camOn;
+  if (old === want) return;
+  if (old) stream.removeTrack(old);
+  stream.addTrack(want);
+  const l = $('local');
+  l.srcObject = null; l.srcObject = stream; l.play().catch(() => {});
+  const s = pc && pc.getSenders().find((x) => x.track && x.track.kind === 'video');
+  if (s) s.replaceTrack(want).then(applyLevel).catch(() => {});
+}
+
+function setFilter(id) {
+  filterId = id;
+  if (id !== 'none' && glOK) {
+    render();
+    if (!looping) { looping = true; requestAnimationFrame(loop); }
+  }
+  syncOutput();
+  document.querySelectorAll('.chip').forEach((c) => c.classList.toggle('act', c.dataset.id === id));
+  $('intRow').style.display = id === 'none' ? 'none' : 'block';
+  try { localStorage.setItem('lc_filter', JSON.stringify({ id, k })); } catch (e) {}
+}
+
+function initFilters() {
+  glOK = initGL();
+  if (!glOK) { $('fBtn').style.display = 'none'; return; }
+  const box = $('chips');
+  GROUPS.forEach((g) => {
+    if (g.title) { const t = document.createElement('div'); t.className = 'glabel'; t.textContent = g.title; box.appendChild(t); }
+    const row = document.createElement('div'); row.className = 'row';
+    g.items.forEach((it) => {
+      const b = document.createElement('button');
+      b.className = 'chip'; b.dataset.id = it.id; b.textContent = it.name;
+      b.onclick = () => setFilter(it.id);
+      row.appendChild(b);
+    });
+    box.appendChild(row);
+  });
+  $('int').oninput = (e) => { k = e.target.value / 100; try { localStorage.setItem('lc_filter', JSON.stringify({ id: filterId, k })); } catch (x) {} };
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem('lc_filter')); } catch (e) {}
+  if (saved && ALL[saved.id]) { k = typeof saved.k === 'number' ? saved.k : 1; $('int').value = Math.round(k * 100); setFilter(saved.id); }
+  else setFilter('none');
+}
+
+// ===== الاتصال =====
+function newPeer() {
+  if (pc) pc.close();
+  pc = new RTCPeerConnection(config);
+  stream.getTracks().forEach((t) => pc.addTrack(t, stream));
+  pc.ontrack = (e) => { $('remote').srcObject = e.streams[0]; $('status').textContent = ''; };
+  pc.onicecandidate = (e) => e.candidate && socket.emit('signal', { candidate: e.candidate });
+  pc.onconnectionstatechange = () => {
+    if (pc.connectionState === 'connected') { prioritizeAudio(); applyLevel(); }
+  };
+  if (!monitor) monitor = setInterval(checkQuality, 3000);
+}
+
+// ===== تحسينات النت الضعيف =====
+let level = 0, audioOnly = false, monitor, goodStreak = 0;
+const LEVELS = [
+  { br: 1000000, scale: 1,   fps: 24, label: '📶 ممتازة' },
+  { br: 450000,  scale: 1.5, fps: 18, label: '📶 متوسطة' },
+  { br: 180000,  scale: 2.5, fps: 12, label: '📉 ضعيفة - خفضت الجودة' }
+];
+
+async function prioritizeAudio() {
+  const s = pc.getSenders().find((x) => x.track && x.track.kind === 'audio');
+  if (!s) return;
+  try {
+    const p = s.getParameters();
+    if (!p.encodings || !p.encodings.length) p.encodings = [{}];
+    p.encodings[0].priority = 'high';
+    p.encodings[0].networkPriority = 'high';
+    await s.setParameters(p);
+  } catch (e) {}
+}
+
+async function applyLevel() {
+  const s = pc && pc.getSenders().find((x) => x.track && x.track.kind === 'video');
+  if (!s) return;
+  try {
+    const p = s.getParameters();
+    if (!p.encodings || !p.encodings.length) p.encodings = [{}];
+    const L = LEVELS[level], enc = p.encodings[0];
+    enc.maxBitrate = L.br;
+    enc.scaleResolutionDownBy = L.scale;
+    enc.maxFramerate = L.fps;
+    enc.active = !audioOnly;
+    await s.setParameters(p);
+  } catch (e) {}
+}
+
+async function checkQuality() {
+  if (!pc || pc.connectionState !== 'connected') return;
+  let loss = 0, rtt = 0;
+  (await pc.getStats()).forEach((r) => {
+    if (r.type === 'remote-inbound-rtp' && r.kind === 'video') {
+      loss = Math.max(loss, r.fractionLost || 0);
+      rtt = Math.max(rtt, r.roundTripTime || 0);
+    }
+    if (r.type === 'candidate-pair' && r.state === 'succeeded' && r.currentRoundTripTime) {
+      rtt = Math.max(rtt, r.currentRoundTripTime);
+    }
+  });
+  const bad = loss > 0.08 || rtt > 0.6;
+  const good = loss < 0.02 && rtt < 0.3;
+  if (bad && level < LEVELS.length - 1) { level++; goodStreak = 0; applyLevel(); }
+  else if (good) {
+    if (++goodStreak >= 3 && level > 0) { level--; goodStreak = 0; applyLevel(); }
+  } else goodStreak = 0;
+  $('net').textContent = audioOnly ? '🎧 صوت فقط' : LEVELS[level].label;
+}
+
+function toggleAudioOnly(btn) {
+  audioOnly = !audioOnly;
+  btn.classList.toggle('on', audioOnly);
+  $('local').style.opacity = audioOnly ? 0.3 : 1;
+  $('net').textContent = audioOnly ? '🎧 صوت فقط' : LEVELS[level].label;
+  applyLevel();
+}
+
+socket.on('ready', async () => {
+  newPeer();
+  const offer = await pc.createOffer();
+  await pc.setLocalDescription(offer);
+  socket.emit('signal', { sdp: pc.localDescription });
+});
+
+socket.on('signal', async (d) => {
+  if (d.sdp) {
+    if (d.sdp.type === 'offer') {
+      newPeer();
+      await pc.setRemoteDescription(d.sdp);
+      const answer = await pc.createAnswer();
+      await pc.setLocalDescription(answer);
+      socket.emit('signal', { sdp: pc.localDescription });
+    } else {
+      await pc.setRemoteDescription(d.sdp);
+    }
+  } else if (d.candidate && pc) {
+    try { await pc.addIceCandidate(d.candidate); } catch (e) {}
+  }
+});
+
+socket.on('left', () => { $('status').textContent = 'غادر حبيبي... 💔'; $('remote').srcObject = null; });
+socket.on('full', () => { alert('الغرفة ممتلئة'); location.reload(); });
+
+function toggle(kind, btn) {
+  let on;
+  if (kind === 'audio') { audioTrack.enabled = !audioTrack.enabled; on = audioTrack.enabled; }
+  else { camOn = !camOn; stream.getVideoTracks()[0].enabled = camOn; on = camOn; }
+  btn.style.opacity = on ? 1 : 0.4;
+}
+
+// ===== تبديل الأماكن وسحب الصورة الصغيرة =====
+let swapped = false;
+const pos = { x: 12, y: 0 };
+
+function applyLayout() {
+  const r = $('remote'), l = $('local');
+  const small = swapped ? r : l, big = swapped ? l : r;
+  big.className = 'big'; small.className = 'small';
+  l.classList.toggle('mirror', facing === 'user');
+  big.style.left = big.style.top = '';
+  small.style.left = pos.x + 'px';
+  small.style.top = pos.y + 'px';
+}
+function clampPos(el) {
+  pos.x = Math.min(Math.max(0, pos.x), window.innerWidth - el.offsetWidth);
+  pos.y = Math.min(Math.max(0, pos.y), window.innerHeight - el.offsetHeight);
+}
+function initLayout() {
+  swapped = false;
+  applyLayout();
+  pos.x = 12;
+  pos.y = window.innerHeight - $('local').offsetHeight - 100;
+  applyLayout();
+}
+['remote', 'local'].forEach((id) => {
+  const el = $(id);
+  let st = null;
+  el.addEventListener('pointerdown', (e) => {
+    if (!el.classList.contains('small')) return;
+    st = { x: e.clientX, y: e.clientY, ox: pos.x, oy: pos.y, moved: false };
+    el.setPointerCapture(e.pointerId);
+  });
+  el.addEventListener('pointermove', (e) => {
+    if (!st) return;
+    const dx = e.clientX - st.x, dy = e.clientY - st.y;
+    if (Math.abs(dx) > 6 || Math.abs(dy) > 6) st.moved = true;
+    if (!st.moved) return;
+    pos.x = st.ox + dx; pos.y = st.oy + dy;
+    clampPos(el);
+    el.style.left = pos.x + 'px'; el.style.top = pos.y + 'px';
+  });
+  el.addEventListener('pointerup', () => {
+    if (st && !st.moved) { swapped = !swapped; clampPos($(swapped ? 'remote' : 'local')); applyLayout(); }
+    st = null;
+  });
+});
+window.addEventListener('resize', () => {
+  if ($('call').style.display === 'block') { clampPos($(swapped ? 'remote' : 'local')); applyLayout(); }
+});
+
+// ===== الدردشة واللوحات =====
+let unread = 0;
+function addMsg(text, cls) {
+  const d = document.createElement('div');
+  d.className = 'm ' + cls;
+  d.textContent = text;
+  $('msgs').appendChild(d);
+  $('msgs').scrollTop = $('msgs').scrollHeight;
+}
+function togglePanel(which) {
+  const c = $('chat'), f = $('fpanel');
+  const target = which === 'chat' ? c : f, other = which === 'chat' ? f : c;
+  other.classList.remove('open');
+  target.classList.toggle('open');
+  if (which === 'chat' && c.classList.contains('open')) {
+    unread = 0; $('badge').style.display = 'none'; $('txt').focus();
+  }
+}
+function sendMsg(e) {
+  e.preventDefault();
+  const t = $('txt').value.trim();
+  if (!t) return;
+  socket.emit('chat', t);
+  addMsg(t, 'me');
+  $('txt').value = '';
+}
+socket.on('chat', (t) => {
+  addMsg(t, 'you');
+  if (!$('chat').classList.contains('open')) {
+    unread++; $('badge').textContent = unread; $('badge').style.display = 'block';
+  }
+});
+</script>
+</body>
+</html>
