@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asmanour ❤️</title>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;font-family:'Cairo',sans-serif;color:#fff;text-align:center;
+    background:linear-gradient(160deg,#2b0a2e,#6a1b4d 50%,#c2185b);overflow:hidden}
+  .heart{position:fixed;bottom:-40px;font-size:24px;opacity:.6;animation:rise linear infinite;pointer-events:none}
+  @keyframes rise{to{transform:translateY(-110vh) rotate(25deg);opacity:0}}
+  #join{position:relative;z-index:2;padding:60px 20px;max-width:420px;margin:0 auto}
+  .logo{font-family:'Great Vibes',cursive;font-size:64px;margin:0;text-shadow:0 0 20px #ff80ab;
+    animation:glow 2.5s ease-in-out infinite alternate}
+  @keyframes glow{from{text-shadow:0 0 10px #ff80ab}to{text-shadow:0 0 30px #ff4081}}
+  .sub{opacity:.85;margin:10px 0 30px}
+  .card{background:rgba(255,255,255,.12);backdrop-filter:blur(8px);border-radius:20px;padding:25px;
+    border:1px solid rgba(255,255,255,.25)}
+  input{width:100%;font-size:18px;padding:14px;border-radius:30px;border:0;text-align:center;
+    direction:ltr;background:#fff;color:#4a0d2e;outline:none}
+  button{font-family:inherit;font-size:18px;padding:12px 28px;border-radius:30px;border:0;
+    background:linear-gradient(135deg,#ff4081,#f50057);color:#fff;cursor:pointer;margin:8px;
+    box-shadow:0 4px 15px rgba(245,0,87,.5)}
+  #enter{margin-top:15px;width:100%}
+  .hint{font-size:13px;opacity:.8;margin-top:12px}
+  #call{display:none;position:fixed;inset:0;z-index:3;background:#000}
+  #remote{width:100%;height:100%;object-fit:cover}
+  #local{position:absolute;bottom:90px;left:12px;width:30%;max-width:160px;border-radius:16px;
+    border:2px solid #ff80ab;box-shadow:0 0 15px #ff4081}
+  #status{position:absolute;top:0;width:100%;padding:15px;font-size:18px;
+    background:linear-gradient(#000a,transparent)}
+  #bar{position:absolute;bottom:18px;width:100%}
+  #bar button{width:56px;height:56px;padding:0;border-radius:50%;font-size:22px;
+    background:rgba(255,255,255,.2);box-shadow:none;backdrop-filter:blur(6px)}
+  #bar .end{background:#e53935}
+  #chat{display:none;position:absolute;right:0;left:0;bottom:0;height:55%;z-index:5;
+    background:rgba(43,10,46,.92);backdrop-filter:blur(10px);border-radius:20px 20px 0 0;
+    flex-direction:column;border-top:1px solid #ff80ab}
+  #chat.open{display:flex}
+  #chatHead{padding:10px 15px;display:flex;justify-content:space-between;align-items:center;font-weight:700}
+  #chatHead span{cursor:pointer;font-size:20px}
+  #msgs{flex:1;overflow-y:auto;padding:5px 12px;display:flex;flex-direction:column;gap:6px}
+  .m{max-width:78%;padding:8px 14px;border-radius:18px;word-break:break-word;text-align:start;
+    white-space:pre-wrap}
+  .me{align-self:flex-start;background:linear-gradient(135deg,#ff4081,#f50057)}
+  .you{align-self:flex-end;background:rgba(255,255,255,.2)}
+  #chatForm{display:flex;gap:6px;padding:10px}
+  #chatForm input{flex:1;direction:rtl;text-align:start;padding:11px 16px;font-size:16px}
+  #chatForm button{margin:0;padding:0 20px}
+  #badge{position:absolute;top:-4px;right:-4px;background:#ffeb3b;color:#000;border-radius:50%;
+    width:18px;height:18px;font-size:12px;line-height:18px;display:none}
+  #chatBtn{position:relative}
+  #bar{z-index:6}
+  #net{position:absolute;top:48px;width:100%;font-size:14px;text-shadow:0 1px 4px #000;z-index:4}
+  #bar button.on{background:#ff4081}
+</style>
+</head>
+<body>
+<div id="hearts"></div>
+
+<div id="join">
+  <h1 class="logo">Asmanour ❤️</h1>
+  <p class="sub">مكانُنا الصغير... حيث نلتقي مهما بعدت المسافات</p>
+  <div class="card">
+    <p>اكتبا نفس الكود السري</p>
+    <input id="room" value="Asmanour-" autocomplete="off">
+    <p class="hint">أضف بعد الاسم كلمة سرية لا يعرفها غيركما<br>مثال: Asmanour-rose7392</p>
+    <button id="enter" onclick="start()">ادخل إلى عالمنا 💕</button>
+  </div>
+</div>
+
+<div id="call">
+  <div id="net"></div>
+  <div id="status">بانتظار حبيبي... 💭</div>
+  <video id="remote" autoplay playsinline></video>
+  <video id="local" autoplay playsinline muted></video>
+  <div id="bar">
+    <button onclick="toggle('audio',this)">🎤</button>
+    <button onclick="toggle('video',this)">📷</button>
+    <button id="audioBtn" onclick="toggleAudioOnly(this)" title="صوت فقط">🎧</button>
+    <button id="chatBtn" onclick="toggleChat()">💬<b id="badge"></b></button>
+    <button class="end" onclick="location.reload()">✖</button>
+  </div>
+  <div id="chat">
+    <div id="chatHead">💌 رسائلنا <span onclick="toggleChat()">⌄</span></div>
+    <div id="msgs"></div>
+    <form id="chatForm" onsubmit="sendMsg(event)">
+      <input id="txt" placeholder="اكتب رسالة لحبيبي..." autocomplete="off" maxlength="500">
+      <button>💕</button>
+    </form>
+  </div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const socket = io();
+let pc, stream;
+let config = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
+const $ = (id) => document.getElementById(id);
+
+// قلوب متطايرة
+for (let i = 0; i < 18; i++) {
+  const h = document.createElement('div');
+  h.className = 'heart';
+  h.textContent = ['❤️','💖','💕','💗'][i % 4];
+  h.style.left = Math.random() * 100 + 'vw';
+  h.style.fontSize = 16 + Math.random() * 24 + 'px';
+  h.style.animationDuration = 8 + Math.random() * 10 + 's';
+  h.style.animationDelay = Math.random() * 8 + 's';
+  $('hearts').appendChild(h);
+}
+
+async function start() {
+  const room = $('room').value.trim();
+  if (room.length < 12) { alert('اكتب كلمة سرية بعد Asmanour- ليكون الكود آمناً'); return; }
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+      video: { width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 24, max: 30 } }
+    });
+  } catch (e) { alert('اسمح بالكاميرا والميكروفون'); return; }
+  try {
+    const r = await fetch('/ice');
+    config = { iceServers: await r.json() };
+  } catch (e) {}
+  $('local').srcObject = stream;
+  $('join').style.display = 'none';
+  $('hearts').style.display = 'none';
+  $('call').style.display = 'block';
+  socket.emit('join', room);
+}
+
+function newPeer() {
+  if (pc) pc.close();
+  pc = new RTCPeerConnection(config);
+  stream.getTracks().forEach((t) => pc.addTrack(t, stream));
+  pc.ontrack = (e) => { $('remote').srcObject = e.streams[0]; $('status').textContent = ''; };
+  pc.onicecandidate = (e) => e.candidate && socket.emit('signal', { candidate: e.candidate });
+  pc.onconnectionstatechange = () => {
+    if (pc.connectionState === 'connected') { prioritizeAudio(); applyLevel(); }
+  };
+  if (!monitor) monitor = setInterval(checkQuality, 3000);
+}
+
+// ===== تحسينات النت الضعيف =====
+let level = 0, audioOnly = false, monitor, goodStreak = 0;
+const LEVELS = [
+  { br: 1000000, scale: 1,   fps: 24, label: '📶 ممتازة' },
+  { br: 450000,  scale: 1.5, fps: 18, label: '📶 متوسطة' },
+  { br: 180000,  scale: 2.5, fps: 12, label: '📉 ضعيفة - خفضت الجودة' }
+];
+
+async function prioritizeAudio() {
+  const s = pc.getSenders().find((x) => x.track && x.track.kind === 'audio');
+  if (!s) return;
+  try {
+    const p = s.getParameters();
+    if (!p.encodings || !p.encodings.length) p.encodings = [{}];
+    p.encodings[0].priority = 'high';
+    p.encodings[0].networkPriority = 'high';
+    await s.setParameters(p);
+  } catch (e) {}
+}
+
+async function applyLevel() {
+  const s = pc && pc.getSenders().find((x) => x.track && x.track.kind === 'video');
+  if (!s) return;
+  try {
+    const p = s.getParameters();
+    if (!p.encodings || !p.encodings.length) p.encodings = [{}];
+    const L = LEVELS[level], enc = p.encodings[0];
+    enc.maxBitrate = L.br;
+    enc.scaleResolutionDownBy = L.scale;
+    enc.maxFramerate = L.fps;
+    enc.active = !audioOnly;
+    await s.setParameters(p);
+  } catch (e) {}
+}
+
+async function checkQuality() {
+  if (!pc || pc.connectionState !== 'connected') return;
+  let loss = 0, rtt = 0;
+  (await pc.getStats()).forEach((r) => {
+    if (r.type === 'remote-inbound-rtp' && r.kind === 'video') {
+      loss = Math.max(loss, r.fractionLost || 0);
+      rtt = Math.max(rtt, r.roundTripTime || 0);
+    }
+    if (r.type === 'candidate-pair' && r.state === 'succeeded' && r.currentRoundTripTime) {
+      rtt = Math.max(rtt, r.currentRoundTripTime);
+    }
+  });
+  const bad = loss > 0.08 || rtt > 0.6;
+  const good = loss < 0.02 && rtt < 0.3;
+  if (bad && level < LEVELS.length - 1) { level++; goodStreak = 0; applyLevel(); }
+  else if (good) {
+    if (++goodStreak >= 3 && level > 0) { level--; goodStreak = 0; applyLevel(); }
+  } else goodStreak = 0;
+  $('net').textContent = audioOnly ? '🎧 صوت فقط' : LEVELS[level].label;
+}
+
+function toggleAudioOnly(btn) {
+  audioOnly = !audioOnly;
+  btn.classList.toggle('on', audioOnly);
+  $('local').style.opacity = audioOnly ? 0.3 : 1;
+  $('net').textContent = audioOnly ? '🎧 صوت فقط' : LEVELS[level].label;
+  applyLevel();
+}
+
+socket.on('ready', async () => {
+  newPeer();
+  const offer = await pc.createOffer();
+  await pc.setLocalDescription(offer);
+  socket.emit('signal', { sdp: pc.localDescription });
+});
+
+socket.on('signal', async (d) => {
+  if (d.sdp) {
+    if (d.sdp.type === 'offer') {
+      newPeer();
+      await pc.setRemoteDescription(d.sdp);
+      const answer = await pc.createAnswer();
+      await pc.setLocalDescription(answer);
+      socket.emit('signal', { sdp: pc.localDescription });
+    } else {
+      await pc.setRemoteDescription(d.sdp);
+    }
+  } else if (d.candidate && pc) {
+    try { await pc.addIceCandidate(d.candidate); } catch (e) {}
+  }
+});
+
+socket.on('left', () => { $('status').textContent = 'غادر حبيبي... 💔'; $('remote').srcObject = null; });
+socket.on('full', () => { alert('الغرفة ممتلئة'); location.reload(); });
+
+function toggle(kind, btn) {
+  const t = kind === 'audio' ? stream.getAudioTracks()[0] : stream.getVideoTracks()[0];
+  t.enabled = !t.enabled;
+  btn.style.opacity = t.enabled ? 1 : 0.4;
+}
+
+let unread = 0;
+function addMsg(text, cls) {
+  const d = document.createElement('div');
+  d.className = 'm ' + cls;
+  d.textContent = text;
+  $('msgs').appendChild(d);
+  $('msgs').scrollTop = $('msgs').scrollHeight;
+}
+function toggleChat() {
+  $('chat').classList.toggle('open');
+  if ($('chat').classList.contains('open')) {
+    unread = 0; $('badge').style.display = 'none'; $('txt').focus();
+  }
+}
+function sendMsg(e) {
+  e.preventDefault();
+  const t = $('txt').value.trim();
+  if (!t) return;
+  socket.emit('chat', t);
+  addMsg(t, 'me');
+  $('txt').value = '';
+}
+socket.on('chat', (t) => {
+  addMsg(t, 'you');
+  if (!$('chat').classList.contains('open')) {
+    unread++; $('badge').textContent = unread; $('badge').style.display = 'block';
+  }
+});
+</script>
+</body>
+</html>
